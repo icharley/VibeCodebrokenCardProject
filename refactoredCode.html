@@ -1,0 +1,276 @@
+// Refactored code with reusable components and theme toggle
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Responsive Pricing Gallery</title>
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configure Tailwind and Custom Colors -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "primary-blue": "#3b82f6", // Main accent color
+              "dark-bg": "#0f172a", // Slate 900
+              "dark-card": "#1e293b", // Slate 800
+              "light-bg": "#f1f5f9", // Slate 100
+              "light-card": "#ffffff", // White
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Custom CSS for Theme Variables and Card Styling -->
+    <style>
+      /* Define Dark Theme Variables (Default) */
+      body {
+        font-family: "Inter", sans-serif;
+        --bg-main: #0f172a;
+        --bg-card: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        transition: background-color 0.4s, color 0.4s;
+        min-height: 100vh;
+      }
+
+      /* Define Light Theme Variables */
+      body.light-theme {
+        --bg-main: #f1f5f9;
+        --bg-card: #ffffff;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --border-color: #e2e8f0;
+      }
+
+      /* Dynamic classes referencing variables */
+      .theme-bg-main {
+        background-color: var(--bg-main);
+      }
+      .theme-bg-card {
+        background-color: var(--bg-card);
+      }
+      .theme-text-main {
+        color: var(--text-main);
+      }
+      .theme-text-muted {
+        color: var(--text-muted);
+      }
+      .theme-border {
+        border-color: var(--border-color);
+      }
+
+      /* Custom hover effect for the card */
+      .pricing-card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.2),
+          0 10px 10px -5px rgba(59, 130, 246, 0.1);
+      }
+
+      .light-theme .pricing-card-hover:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header and Theme Toggle -->
+    <header
+      class="sticky top-0 z-10 theme-bg-main border-b theme-border transition duration-400"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center"
+      >
+        <h1 class="text-3xl font-extrabold text-primary-blue">Pricing Plans</h1>
+
+        <!-- Theme Toggle Button -->
+        <button
+          id="theme-toggle"
+          class="p-2 rounded-full theme-text-main hover:bg-gray-700 light-theme:hover:bg-gray-200 transition duration-300 transform hover:scale-110"
+          aria-label="Toggle theme"
+        >
+          <!-- Sun Icon (Light) -->
+          <svg
+            id="sun-icon"
+            class="h-6 w-6 hidden"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+            />
+          </svg>
+          <!-- Moon Icon (Dark) -->
+          <svg
+            id="moon-icon"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Gallery Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-extrabold theme-text-main sm:text-5xl mt-2">
+          Simple, Transparent Pricing
+        </h2>
+        <p class="mt-4 text-xl theme-text-muted">
+          Choose the plan that best fits your needs.
+        </p>
+      </div>
+
+      <!-- Cards will be injected here by JavaScript -->
+      <div id="pricing-gallery" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Dynamic content goes here -->
+      </div>
+    </main>
+
+    <script>
+      // Data for reusability (simulates fetching data for the components)
+      const pricingData = [
+        {
+          title: "Basic Plan",
+          price: "$9.99",
+          period: "/month",
+          features: [
+            "1 GB Storage",
+            "Basic Support",
+            "All Core Features",
+            "Community Access",
+          ],
+          isPopular: false,
+        },
+        {
+          title: "Pro Plan",
+          price: "$29.99",
+          period: "/month",
+          features: [
+            "50 GB Storage",
+            "Priority Email Support",
+            "Advanced Analytics",
+            "Custom Branding",
+            "99.9% Uptime Guarantee",
+          ],
+          isPopular: true,
+        },
+        {
+          title: "Enterprise",
+          price: "$99.99",
+          period: "/month",
+          features: [
+            "Unlimited Storage",
+            "24/7 Phone Support",
+            "Dedicated Account Manager",
+            "SLAs and Compliance",
+            "Custom Integrations",
+          ],
+          isPopular: false,
+        },
+      ];
+
+      // --- COMPONENT REFACTOR FUNCTION ---
+      // This function acts as the reusable Card component.
+      function createPricingCard(plan) {
+        const buttonStyle = plan.isPopular
+          ? "bg-primary-blue hover:bg-blue-600 text-white shadow-lg shadow-primary-blue/30"
+          : "bg-gray-400/20 hover:bg-gray-400/30 dark:bg-white/10 dark:hover:bg-white/20 text-primary-blue dark:text-white border border-primary-blue/50 dark:border-white/20";
+
+        const popularityTag = plan.isPopular
+          ? `<span class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-xl transform translate-y-[-1px]">MOST POPULAR</span>`
+          : "";
+
+        const featureList = plan.features
+          .map(
+            (feature) => `
+                <li class="flex items-start py-3 border-b theme-border last:border-b-0">
+                    <svg class="h-5 w-5 text-green-400 mr-3 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="theme-text-muted text-sm">${feature}</span>
+                </li>
+            `
+          )
+          .join("");
+
+        return `
+                <div class="pricing-card-hover theme-bg-card p-8 rounded-2xl shadow-xl border theme-border transition duration-300 relative">
+                    ${popularityTag}
+                    <h2 class="text-3xl font-extrabold theme-text-main mb-3">${plan.title}</h2>
+                    
+                    <p class="mb-6">
+                        <span class="text-5xl font-extrabold text-primary-blue">${plan.price}</span>
+                        <span class="text-lg font-medium theme-text-muted">${plan.period}</span>
+                    </p>
+
+                    <ul class="features divide-y-0 mb-8">
+                        ${featureList}
+                    </ul>
+
+                    <button class="w-full py-3 px-4 rounded-xl font-semibold transition duration-300 transform hover:scale-[1.01] ${buttonStyle}"
+                        onclick="alert('You selected the ${plan.title} plan!')">
+                        Start Trial
+                    </button>
+                </div>
+            `;
+      }
+
+      // --- RENDERING LOGIC ---
+      const galleryContainer = document.getElementById("pricing-gallery");
+
+      // Render all cards by mapping the data array
+      galleryContainer.innerHTML = pricingData.map(createPricingCard).join("");
+
+      // --- THEME TOGGLE LOGIC ---
+      const body = document.body;
+      const themeToggle = document.getElementById("theme-toggle");
+      const sunIcon = document.getElementById("sun-icon");
+      const moonIcon = document.getElementById("moon-icon");
+
+      // Check for saved preference and apply initial theme
+      const currentTheme = localStorage.getItem("theme") || "dark";
+      if (currentTheme === "light") {
+        body.classList.add("light-theme");
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const isLight = body.classList.toggle("light-theme");
+
+        // Toggle icons
+        sunIcon.classList.toggle("hidden", !isLight);
+        moonIcon.classList.toggle("hidden", isLight);
+
+        // Store preference
+        localStorage.setItem("theme", isLight ? "light" : "dark");
+      });
+    </script>
+  </body>
+</html>
